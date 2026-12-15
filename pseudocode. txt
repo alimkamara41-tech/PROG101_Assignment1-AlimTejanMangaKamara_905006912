@@ -1,0 +1,79 @@
+ALGORITHM SaloneClean_Waste_Drainage_Tracker
+
+FUNCTION DeterminePriority(wasteType, fillLevel, drainBlocked)
+    // Returns "HIGH", "MEDIUM", or "LOW" based on urgency rules
+    IF wasteType == "HAZARDOUS" OR drainBlocked == TRUE OR fillLevel >= 80 THEN
+        RETURN "HIGH"
+    ELSE IF fillLevel >= 50 THEN
+        RETURN "MEDIUM"
+    ELSE
+        RETURN "LOW"
+    END IF
+END FUNCTION
+
+PROCEDURE PrintDailySummary(totalReports, highPriorityCount, mediumPriorityCount, 
+
+lowPriorityCount, urgentDispatches)
+    OUTPUT "=========================================="
+    OUTPUT "     SALONECLEAN DAILY SUMMARY REPORT     "
+    OUTPUT "=========================================="
+    OUTPUT "Total Valid Reports Processed : " + totalReports
+    OUTPUT "HIGH Priority Cases           : " + highPriorityCount
+    OUTPUT "MEDIUM Priority Cases         : " + mediumPriorityCount
+    OUTPUT "LOW Priority Cases            : " + lowPriorityCount
+    OUTPUT "Urgent Dispatches Triggered   : " + urgentDispatches
+    OUTPUT "==================================
+
+========"
+END PROCEDURE
+
+MAIN
+    CONSTANT MAX_DAILY_REPORTS = 100
+
+    SET reportCount = 0
+    SET highCount = 0
+    SET mediumCount = 0
+    SET lowCount = 0
+    SET urgentDispatchCount = 0
+    SET hasMoreReports = TRUE
+
+    OUTPUT "Welcome to SaloneClean (Freetown Waste & Drainage Tracker)"
+
+    WHILE hasMoreReports == TRUE AND reportCount < MAX_DAILY_REPORTS DO
+        INPUT wardName
+        INPUT wasteType          // e.g., "HOUSEHOLD", "DRAIN_BLOCKAGE", 
+
+"HAZARDOUS"
+        INPUT fillLevel          // Expected integer from 0 to 100
+        INPUT drainBlocked       // TRUE or FALSE
+
+        IF fillLevel < 0 OR fillLevel > 100 THEN
+            OUTPUT "Invalid fill level. Please enter a value between 0 and 100."
+        ELSE
+            SET reportCount = reportCount + 1
+            SET priorityLevel = DeterminePriority(wasteType, fillLevel, drainBlocked)
+
+            IF priorityLevel == "HIGH" THEN
+                SET highCount = highCount + 1
+                SET urgentDispatchCount = urgentDispatchCount + 1
+                OUTPUT "Report #" + reportCount + " [" + wardName + "] -> Priority: HIGH | 
+
+ACTION: Urgent dispatch alert sent."
+            ELSE IF priorityLevel == "MEDIUM" THEN
+                SET mediumCount = mediumCount + 1
+                OUTPUT "Report #" + reportCount + " [" + wardName + "] -> Priority: MEDIUM | ACTION: Scheduled for next collection round."
+            ELSE
+                SET lowCount = lowCount + 1
+                OUTPUT "Report #" + reportCount + " [" + wardName + "] -> Priority: LOW | ACTION: Logged for routine monitoring."
+            END IF
+        END IF
+
+        INPUT moreInput          // "YES" or "NO"
+        IF moreInput == "NO" OR moreInput == "no" THEN
+            SET hasMoreReports = FALSE
+
+        END IF
+    END WHILE
+
+    CALL PrintDailySummary(reportCount, highCount, mediumCount, lowCount, urgentDispatchCount)
+END MAIN

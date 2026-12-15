@@ -1,0 +1,23 @@
+flowchart TD
+    A([Start SaloneClean System]) --> B[Initialize counters & hasMoreReports = TRUE]
+    B --> C{hasMoreReports == TRUE AND reportCount < MAX_DAILY_REPORTS?}
+    C -- No --> M[Call PrintDailySummary]
+    M --> N([End])
+    C -- Yes --> D[Input wardName, wasteType, fillLevel, drainBlocked]
+    D --> E{fillLevel < 0 OR fillLevel > 100?}
+    E -- Yes --> F[Output invalid fill level message]
+    F --> K[Ask moreInput: YES or NO]
+    E -- No --> G[Increment reportCount & Call DeterminePriority]
+    G --> H{Priority Level?}
+    H -- HIGH --> I[Increment highCount & urgentDispatchCount; Output urgent dispatch alert]
+    H -- MEDIUM --> J[Increment 
+
+mediumCount; Output scheduled collection notice]
+    H -- LOW --> L[Increment lowCount; Output routine monitoring notice]
+    I --> K
+    J --> K
+    L --> K
+    K --> O{moreInput == NO or no?}
+    O -- Yes --> P[Set hasMoreReports = FALSE]
+    P --> C
+    O -- No --> C
